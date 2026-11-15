@@ -6,11 +6,11 @@ export interface Currency {
 
 export interface Country {
   name: string;
-  flagUrl: string;
-  capital: string;
+  flagUrl?: string;
+  capital?: string;
   region: string;
-  population: number;
-  area: number;
+  population?: number;
+  area?: number;
   borders: string[];
   languages: string[];
   currencies: Currency[];
