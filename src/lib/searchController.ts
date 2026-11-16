@@ -30,12 +30,12 @@ export function createSearchController({
     onState({ status: 'loading' });
 
     try {
-      const raw = await searchCountries(query, signal);
+      const countries = await searchCountries(query, signal);
 
-      if (raw.length === 0) {
+      if (countries.length === 0) {
         onState({ status: 'empty' });
       } else {
-        onState({ status: 'success', countries: raw.map(mapCountryResponse) });
+        onState({ status: 'success', countries: countries.map(mapCountryResponse) });
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
@@ -48,12 +48,13 @@ export function createSearchController({
           : error instanceof DOMException && error.name === 'TimeoutError'
             ? 'Request timed out'
             : 'Something went wrong';
+
       onState({ status: 'error', message });
     }
   };
 
   const debouncedRun = debounce((query: string): void => {
-    run(query);
+    void run(query);
   }, debounceMs);
 
   const setQuery = (query: string): void => {
@@ -62,6 +63,7 @@ export function createSearchController({
     lastQuery = query;
 
     if (query.trim() === '') {
+      debouncedRun.cancel();
       onState({ status: 'idle' });
       return;
     }
@@ -72,12 +74,9 @@ export function createSearchController({
   const retry = (): void => {
     controller?.abort();
     if (lastQuery.trim() !== '') {
-      run(lastQuery);
+      void run(lastQuery);
     }
   };
 
-  return {
-    setQuery,
-    retry,
-  };
+  return { setQuery, retry };
 }

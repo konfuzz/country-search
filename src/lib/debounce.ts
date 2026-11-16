@@ -1,12 +1,28 @@
+export interface Debounced<A extends unknown[]> {
+  (...args: A): void;
+  cancel(): void;
+}
+
 export function debounce<A extends unknown[]>(
   fn: (...args: A) => void,
   delay: number,
-): (...args: A) => void {
+): Debounced<A> {
   let timer: number | undefined;
-  return (...args: A) => {
+
+  const cancel = (): void => {
     if (timer !== undefined) {
       clearTimeout(timer);
+      timer = undefined;
     }
-    timer = setTimeout(() => fn(...args), delay);
   };
+
+  const debounced = (...args: A): void => {
+    cancel();
+    timer = setTimeout(() => {
+      timer = undefined;
+      fn(...args);
+    }, delay);
+  };
+
+  return Object.assign(debounced, { cancel });
 }
