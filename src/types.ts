@@ -68,3 +68,10 @@ export interface ApiCountry {
   populationDensity?: number | null;
   independent?: boolean;
 }
+
+export type SearchState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'empty' }
+  | { status: 'error'; message: string }
+  | { status: 'success'; countries: Country[] };
