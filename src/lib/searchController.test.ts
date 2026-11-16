@@ -28,7 +28,7 @@ describe('searchController', () => {
     });
   }
 
-  it('report idle and does not touch the network for an empty query', () => {
+  it('reports idle and does not touch the network for an empty query', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
 
@@ -152,5 +152,23 @@ describe('searchController', () => {
     const firstRequest = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined;
     expect(firstRequest?.signal?.aborted).toBe(true);
     expect(states.some((state) => state.status === 'error')).toBe(false);
+  });
+
+  it('does not search when the input is cleared before the debounce fires', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    const controller = createSearchController({
+      onState: collect,
+      debounceMs: 100,
+      timeoutMs: 1000,
+    });
+
+    controller.setQuery('be');
+    controller.setQuery('');
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(states.at(-1)).toEqual({ status: 'idle' });
   });
 });

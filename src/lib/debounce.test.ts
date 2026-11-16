@@ -72,4 +72,15 @@ describe('debounce', () => {
 
     expect(fn).toHaveBeenCalledWith('second');
   });
+
+  it('does not call the function when cancelled before the delay elapses', () => {
+    const fn = vi.fn();
+    const debounced = debounce(fn, 300);
+
+    debounced();
+    debounced.cancel();
+    vi.advanceTimersByTime(300);
+
+    expect(fn).not.toHaveBeenCalled();
+  });
 });
