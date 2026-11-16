@@ -171,4 +171,54 @@ describe('searchController', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(states.at(-1)).toEqual({ status: 'idle' });
   });
+
+  it('keeps only the latest result when an earlier response arrives later', async () => {
+    const stale: ApiCountry[] = [
+      { name: 'Slowland', alpha2Code: 'SL', alpha3Code: 'SLW', region: 'Nowhere' },
+    ];
+    const fresh: ApiCountry[] = [
+      { name: 'Spain', alpha2Code: 'ES', alpha3Code: 'ESP', region: 'Europe' },
+    ];
+
+    const pending: {
+      resolve: (value: Response) => void;
+      signal: AbortSignal | null | undefined;
+    }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init?: RequestInit) => {
+        const signal = init?.signal;
+        return new Promise<Response>((resolve, reject) => {
+          signal?.addEventListener('abort', () => reject(signal.reason));
+          pending.push({ resolve, signal });
+        });
+      }),
+    );
+
+    const controller = createSearchController({
+      onState: collect,
+      debounceMs: 100,
+      timeoutMs: 1000,
+    });
+
+    controller.setQuery('sp');
+    await vi.advanceTimersByTimeAsync(100);
+
+    controller.setQuery('spain');
+    await vi.advanceTimersByTimeAsync(100);
+
+    pending[1]?.resolve(new Response(JSON.stringify(fresh), { status: 200 }));
+    await vi.advanceTimersByTimeAsync(0);
+
+    pending[0]?.resolve(new Response(JSON.stringify(stale), { status: 200 }));
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(pending[0]?.signal?.aborted).toBe(true);
+    expect(states.at(-1)).toMatchObject({ status: 'success', countries: [{ name: 'Spain' }] });
+    expect(
+      states.some(
+        (state) => state.status === 'success' && state.countries.some((c) => c.name === 'Slowland'),
+      ),
+    ).toBe(false);
+  });
 });
