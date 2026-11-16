@@ -7,6 +7,7 @@ export interface SearchView {
   showEmpty(): void;
   showError(message: string, onRetry: () => void): void;
   showResults(countries: Country[]): void;
+  showIdle(): void;
 }
 
 export function createSearchView(): SearchView {
@@ -85,6 +86,13 @@ export function createSearchView(): SearchView {
       for (const country of countries) {
         list.append(createCountryCard(country));
       }
+    },
+    showIdle() {
+      clear();
+      const message = document.createElement('p');
+      message.className = 'message';
+      message.textContent = 'Start by typing a country name in the input above';
+      status.append(message);
     },
   };
 }
