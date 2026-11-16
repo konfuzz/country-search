@@ -19,6 +19,8 @@ export interface Country {
 
 export type ResponseBody = ApiCountry[];
 
+export type Search = (query: string, signal: AbortSignal) => Promise<ResponseBody>;
+
 export interface Flags {
   svg?: string;
   png?: string;

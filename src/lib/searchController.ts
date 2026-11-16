@@ -1,4 +1,4 @@
-import type { SearchState } from '../types';
+import type { Search, SearchState } from '../types';
 import { debounce } from './debounce';
 import { searchCountries } from './searchCountries';
 import { mapCountryResponse } from './mapCountryResponse';
@@ -8,6 +8,8 @@ interface SearchControllerOptions {
   onState: (state: SearchState) => void;
   debounceMs?: number;
   timeoutMs?: number;
+  search?: Search;
+  onSearch?: (query: string) => void;
 }
 
 interface SearchController {
@@ -19,6 +21,8 @@ export function createSearchController({
   onState,
   debounceMs = 300,
   timeoutMs = 1000,
+  search = searchCountries,
+  onSearch,
 }: SearchControllerOptions): SearchController {
   let controller: AbortController | null = null;
   let lastQuery = '';
@@ -27,10 +31,11 @@ export function createSearchController({
     controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(timeoutMs)]);
 
+    onSearch?.(query);
     onState({ status: 'loading' });
 
     try {
-      const countries = await searchCountries(query, signal);
+      const countries = await search(query, signal);
 
       if (countries.length === 0) {
         onState({ status: 'empty' });

@@ -8,6 +8,7 @@ export interface SearchView {
   showError(message: string, onRetry: () => void): void;
   showResults(countries: Country[]): void;
   showIdle(): void;
+  renderHistory(queries: string[], onSelect: (query: string) => void): void;
 }
 
 export function createSearchView(): SearchView {
@@ -30,6 +31,9 @@ export function createSearchView(): SearchView {
 
   search.append(input);
 
+  const history = document.createElement('ul');
+  history.className = 'history';
+
   const status = document.createElement('div');
   status.className = 'status';
   status.setAttribute('role', 'status');
@@ -37,7 +41,7 @@ export function createSearchView(): SearchView {
   const list = document.createElement('ul');
   list.className = 'results';
 
-  root.append(title, search, status, list);
+  root.append(title, search, history, status, list);
   document.body.append(root);
 
   const clear = (): void => {
@@ -93,6 +97,19 @@ export function createSearchView(): SearchView {
       message.className = 'message';
       message.textContent = 'Start by typing a country name in the input above';
       status.append(message);
+    },
+    renderHistory(queries, onSelect) {
+      history.replaceChildren();
+      for (const query of queries) {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'history__item';
+        button.textContent = query;
+        button.addEventListener('click', () => onSelect(query));
+        item.append(button);
+        history.append(item);
+      }
     },
   };
 }
