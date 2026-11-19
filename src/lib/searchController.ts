@@ -20,7 +20,7 @@ interface SearchController {
 export function createSearchController({
   onState,
   debounceMs = 300,
-  timeoutMs = 1000,
+  timeoutMs = 5000,
   search = searchCountries,
   onSearch,
 }: SearchControllerOptions): SearchController {
